@@ -1,0 +1,304 @@
+import React, { useState } from "react";
+import {
+  SafeAreaView,
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  ScrollView,
+  StyleSheet,
+  Alert
+} from "react-native";
+
+export default function App() {
+  const [page, setPage] = useState("Home");
+  const [name, setName] = useState("Rajesh");
+  const [editName, setEditName] = useState("Rajesh");
+  const [note, setNote] = useState("");
+  const [notes, setNotes] = useState([]);
+
+  const sections = [
+    "Photos",
+    "Videos",
+    "Documents",
+    "Contacts",
+    "Audio",
+    "Private Vault",
+    "Notes",
+    "Passwords",
+    "AI Assistant",
+    "Settings"
+  ];
+
+  const openPage = (item) => setPage(item);
+
+  const addNote = () => {
+    if (!note.trim()) {
+      Alert.alert("PERSONAL SPACE", "Please write a note first.");
+      return;
+    }
+
+    setNotes([
+      ...notes,
+      { id: Date.now().toString(), text: note.trim() }
+    ]);
+    setNote("");
+  };
+
+  const deleteNote = (id) => {
+    setNotes(notes.filter((item) => item.id !== id));
+  };
+
+  const renderHome = () => (
+    <>
+      <Text style={styles.heading}>Welcome, {name}</Text>
+      <Text style={styles.subheading}>Your Personal Digital Space</Text>
+
+      <View style={styles.grid}>
+        {sections.map((item) => (
+          <TouchableOpacity
+            key={item}
+            style={styles.tile}
+            onPress={() => openPage(item)}
+          >
+            <Text style={styles.tileText}>{item}</Text>
+            <Text style={styles.arrow}>Open →</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+    </>
+  );
+
+  const renderPage = () => {
+    if (page === "Home") return renderHome();
+
+    if (page === "Profile") {
+      return (
+        <>
+          <Text style={styles.heading}>My Profile</Text>
+          <Text style={styles.subheading}>Your name</Text>
+
+          <TextInput
+            style={styles.input}
+            value={editName}
+            onChangeText={setEditName}
+            placeholder="Enter your name"
+          />
+
+          <TouchableOpacity
+            style={styles.button}
+            onPress={() => {
+              setName(editName);
+              Alert.alert("Success", "Profile updated.");
+            }}
+          >
+            <Text style={styles.buttonText}>Save Profile</Text>
+          </TouchableOpacity>
+        </>
+      );
+    }
+
+    if (page === "Notes") {
+      return (
+        <>
+          <Text style={styles.heading}>My Notes</Text>
+
+          <TextInput
+            style={[styles.input, styles.noteInput]}
+            placeholder="Write your note here..."
+            placeholderTextColor="#888"
+            value={note}
+            onChangeText={setNote}
+            multiline
+          />
+
+          <TouchableOpacity style={styles.button} onPress={addNote}>
+            <Text style={styles.buttonText}>+ Add Note</Text>
+          </TouchableOpacity>
+
+          <Text style={styles.subheading}>Saved Notes ({notes.length})</Text>
+
+          {notes.map((item) => (
+            <View key={item.id} style={styles.noteCard}>
+              <Text style={styles.noteText}>{item.text}</Text>
+              <TouchableOpacity onPress={() => deleteNote(item.id)}>
+                <Text style={styles.deleteText}>Delete</Text>
+              </TouchableOpacity>
+            </View>
+          ))}
+        </>
+      );
+    }
+
+    if (page === "Settings") {
+      return (
+        <>
+          <Text style={styles.heading}>Settings</Text>
+          <Text style={styles.subheading}>PERSONAL SPACE v1.0</Text>
+          <Text style={styles.info}>Personal Organizer App</Text>
+        </>
+      );
+    }
+
+    return (
+      <>
+        <Text style={styles.heading}>{page}</Text>
+        <Text style={styles.subheading}>
+          This feature is not implemented yet.
+        </Text>
+        <Text style={styles.info}>
+          This section will be developed in the next stage.
+        </Text>
+      </>
+    );
+  };
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <View style={styles.header}>
+        <Text style={styles.logo}>PERSONAL SPACE</Text>
+        <Text style={styles.tagline}>YOUR WORLD. YOUR SPACE.</Text>
+      </View>
+
+      <ScrollView contentContainerStyle={styles.content}>
+        {renderPage()}
+      </ScrollView>
+
+      <View style={styles.navigation}>
+        {["Home", "Profile", "Notes", "Settings"].map((item) => (
+          <TouchableOpacity
+            key={item}
+            onPress={() => setPage(item)}
+            style={styles.navItem}
+          >
+            <Text
+              style={[
+                styles.navText,
+                page === item && styles.activeNav
+              ]}
+            >
+              {item}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#101827"
+  },
+  header: {
+    padding: 22,
+    backgroundColor: "#192943"
+  },
+  logo: {
+    color: "#FFFFFF",
+    fontSize: 23,
+    fontWeight: "bold"
+  },
+  tagline: {
+    color: "#A8B9D0",
+    fontSize: 11,
+    marginTop: 5,
+    letterSpacing: 2
+  },
+  content: {
+    padding: 18,
+    paddingBottom: 35
+  },
+  heading: {
+    color: "#FFFFFF",
+    fontSize: 26,
+    fontWeight: "bold",
+    marginBottom: 10
+  },
+  subheading: {
+    color: "#A8B9D0",
+    fontSize: 15,
+    marginBottom: 20
+  },
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between"
+  },
+  tile: {
+    width: "48%",
+    backgroundColor: "#20334F",
+    padding: 17,
+    borderRadius: 13,
+    marginBottom: 13
+  },
+  tileText: {
+    color: "#FFFFFF",
+    fontSize: 15,
+    fontWeight: "bold"
+  },
+  arrow: {
+    color: "#77A9FF",
+    marginTop: 10,
+    fontSize: 12
+  },
+  input: {
+    backgroundColor: "#FFFFFF",
+    color: "#111111",
+    padding: 14,
+    borderRadius: 10,
+    marginBottom: 15
+  },
+  noteInput: {
+    minHeight: 120,
+    textAlignVertical: "top"
+  },
+  button: {
+    backgroundColor: "#3978E8",
+    padding: 15,
+    borderRadius: 10,
+    alignItems: "center",
+    marginBottom: 22
+  },
+  buttonText: {
+    color: "#FFFFFF",
+    fontWeight: "bold"
+  },
+  noteCard: {
+    backgroundColor: "#20334F",
+    padding: 15,
+    borderRadius: 10,
+    marginBottom: 10
+  },
+  noteText: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    marginBottom: 12
+  },
+  deleteText: {
+    color: "#FF7777",
+    textAlign: "right"
+  },
+  info: {
+    color: "#FFFFFF",
+    fontSize: 15
+  },
+  navigation: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    backgroundColor: "#192943",
+    paddingVertical: 17
+  },
+  navItem: {
+    paddingHorizontal: 5
+  },
+  navText: {
+    color: "#A8B9D0",
+    fontSize: 12
+  },
+  activeNav: {
+    color: "#FFFFFF",
+    fontWeight: "bold"
+  }
+});
